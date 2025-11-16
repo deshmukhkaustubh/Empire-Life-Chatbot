@@ -1,0 +1,753 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Empire Life Insurance - FAQ Chatbot</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .chat-container {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            width: 100%;
+            max-width: 800px;
+            height: 700px;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        .chat-header {
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+            color: white;
+            padding: 25px;
+            text-align: center;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+
+        .chat-header h1 {
+            font-size: 24px;
+            margin-bottom: 5px;
+        }
+
+        .chat-header p {
+            font-size: 14px;
+            opacity: 0.9;
+        }
+
+        .chat-messages {
+            flex: 1;
+            padding: 20px;
+            overflow-y: auto;
+            background: #f8f9fa;
+        }
+
+        .message {
+            margin-bottom: 20px;
+            display: flex;
+            animation: fadeIn 0.3s ease-in;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .message.bot {
+            justify-content: flex-start;
+        }
+
+        .message.user {
+            justify-content: flex-end;
+        }
+
+        .message-content {
+            max-width: 70%;
+            padding: 15px 20px;
+            border-radius: 18px;
+            line-height: 1.6;
+            word-wrap: break-word;
+        }
+
+        .message.bot .message-content {
+            background: white;
+            color: #333;
+            border-bottom-left-radius: 4px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+        }
+
+        .message.user .message-content {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-bottom-right-radius: 4px;
+        }
+
+        .message-content strong {
+            color: #2a5298;
+        }
+
+        .message.user .message-content strong {
+            color: white;
+        }
+
+        .quick-replies {
+            padding: 10px 20px;
+            background: white;
+            border-top: 1px solid #e0e0e0;
+            max-height: 120px;
+            overflow-y: auto;
+        }
+
+        .quick-replies-title {
+            font-size: 12px;
+            color: #666;
+            margin-bottom: 10px;
+            font-weight: 600;
+        }
+
+        .quick-reply-buttons {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .quick-reply-btn {
+            padding: 8px 16px;
+            background: #f0f0f0;
+            border: 1px solid #ddd;
+            border-radius: 20px;
+            cursor: pointer;
+            font-size: 13px;
+            transition: all 0.3s ease;
+            color: #333;
+        }
+
+        .quick-reply-btn:hover {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+        }
+
+        .chat-input-container {
+            padding: 20px;
+            background: white;
+            border-top: 1px solid #e0e0e0;
+            display: flex;
+            gap: 10px;
+        }
+
+        .chat-input {
+            flex: 1;
+            padding: 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 25px;
+            font-size: 15px;
+            outline: none;
+            transition: border-color 0.3s ease;
+        }
+
+        .chat-input:focus {
+            border-color: #667eea;
+        }
+
+        .send-btn {
+            padding: 15px 30px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 25px;
+            cursor: pointer;
+            font-size: 15px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
+        }
+
+        .send-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 16px rgba(102, 126, 234, 0.6);
+        }
+
+        .send-btn:active {
+            transform: translateY(0);
+        }
+
+        .typing-indicator {
+            display: flex;
+            gap: 5px;
+            padding: 15px 20px;
+            background: white;
+            border-radius: 18px;
+            width: fit-content;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+        }
+
+        .typing-dot {
+            width: 8px;
+            height: 8px;
+            background: #999;
+            border-radius: 50%;
+            animation: typing 1.4s infinite;
+        }
+
+        .typing-dot:nth-child(2) {
+            animation-delay: 0.2s;
+        }
+
+        .typing-dot:nth-child(3) {
+            animation-delay: 0.4s;
+        }
+
+        @keyframes typing {
+            0%, 60%, 100% {
+                transform: translateY(0);
+            }
+            30% {
+                transform: translateY(-10px);
+            }
+        }
+
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: #f1f1f1;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: #888;
+            border-radius: 4px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: #555;
+        }
+    </style>
+</head>
+<body>
+    <div class="chat-container">
+        <div class="chat-header">
+            <h1>🛡️ Empire Life Insurance</h1>
+            <p>Your Virtual Assistant - Ask me anything!</p>
+        </div>
+
+        <div class="chat-messages" id="chatMessages">
+            <div class="message bot">
+                <div class="message-content">
+                    👋 Hello! Welcome to Empire Life Insurance. I'm here to help answer your questions about our insurance products, services, and company information. How can I assist you today?
+                </div>
+            </div>
+        </div>
+
+        <div class="quick-replies">
+            <div class="quick-replies-title">Quick Questions:</div>
+            <div class="quick-reply-buttons">
+                <button class="quick-reply-btn" onclick="sendQuickReply('What is Empire Life?')">About Us</button>
+                <button class="quick-reply-btn" onclick="sendQuickReply('What term life insurance products do you offer?')">Term Insurance</button>
+                <button class="quick-reply-btn" onclick="sendQuickReply('Tell me about retirement products')">Retirement</button>
+                <button class="quick-reply-btn" onclick="sendQuickReply('What is the BeneFit plan?')">Small Business</button>
+                <button class="quick-reply-btn" onclick="sendQuickReply('How do I contact Empire Life?')">Contact Info</button>
+            </div>
+        </div>
+
+        <div class="chat-input-container">
+            <input type="text" class="chat-input" id="userInput" placeholder="Type your question here..." onkeypress="handleKeyPress(event)">
+            <button class="send-btn" onclick="sendMessage()">Send</button>
+        </div>
+    </div>
+
+    <script>
+        const faqDatabase = [
+            {
+                keywords: ["what is empire", "about empire", "empire life company", "tell me about empire"],
+                answer: "Empire Life (The Empire Life Insurance Company) is one of the top 10 life insurance companies in Canada, providing individual and group life and health insurance, investment products, and retirement solutions. Founded in 1923, it is headquartered in Kingston, Ontario and is 98.3% owned by E-L Financial Corporation Limited."
+            },
+            {
+                keywords: ["founded", "when started", "established", "history", "1923"],
+                answer: "Empire Life was founded in 1923 in Toronto, Ontario by Milton Palmer Langstaff and his four business partners: W. B. Peace, Dr. H.C. Parsons, S. Casey Wood, and Edward 'Ward' Wright."
+            },
+            {
+                keywords: ["headquarters", "head office", "location", "address", "where located"],
+                answer: "Empire Life's headquarters is located at 259 King Street East, Kingston, Ontario K7L 3A8, Canada. The company moved its head office from Toronto to Kingston after merging with Mutual Relief Life Insurance Company."
+            },
+            {
+                keywords: ["founder", "who founded", "who started", "langstaff"],
+                answer: "Empire Life was founded by Milton Palmer Langstaff along with his four business partners: W. B. Peace, Dr. H.C. Parsons, S. Casey Wood, and Edward 'Ward' Wright in 1923."
+            },
+            {
+                keywords: ["how long", "years business", "century", "100 years", "centennial"],
+                answer: "Empire Life has been in business for over 100 years, having been established in 1923. The company celebrated its centennial anniversary in 2023."
+            },
+            {
+                keywords: ["who owns", "owner", "ownership", "jackman", "e-l financial"],
+                answer: "Empire Life is 98.3% owned by E-L Financial Services Limited, which is a wholly-owned subsidiary of E-L Financial Corporation Limited. The remaining 1.7% is held by individual shareholders. The Jackman family has controlled E-L Financial since 1969."
+            },
+            {
+                keywords: ["mission", "purpose", "goal"],
+                answer: "Empire Life's mission is to provide expertise and intelligent solutions to help Canadians navigate life with confidence, and to make it simple, fast and easy for Canadians to build wealth, generate income, and get the insurance and group benefits coverage they need."
+            },
+            {
+                keywords: ["ranking", "top", "position canada", "where rank"],
+                answer: "Empire Life ranks among the top 10 life insurance companies in Canada based on total assets as reported in OSFI filings. As of December 31, 2024, the company manages over $19.7 billion in assets."
+            },
+            {
+                keywords: ["how many employees", "staff", "workforce", "number employees"],
+                answer: "Empire Life has over 860 employees across Canada, with main centers in Kingston, Toronto, and Montreal, plus regional offices coast to coast."
+            },
+            {
+                keywords: ["how many customers", "clients", "policyholders", "members served"],
+                answer: "Empire Life serves over 610,000 individual customers and 150,000 group plan members across Canada, insuring more than 600,000 Canadians in total."
+            },
+            {
+                keywords: ["ceo", "chief executive", "president", "mark sylvia", "who runs"],
+                answer: "Mark Sylvia is the President and Chief Executive Officer of Empire Life. He joined the company in June 2014 and also serves as Chair of the Board of Directors for Empire Life Investments. He has over 35 years of experience in the financial services industry."
+            },
+            {
+                keywords: ["board directors", "board members", "governance", "duncan jackman"],
+                answer: "Empire Life's Board is chaired by Duncan N.R. Jackman. Directors include Stephanie Bowman, John F. Brierley (honorary), Scott F. Ewert, Mark J. Fuller, Peter Levitt, Clive P. Rowe, Mark A. Sylvia, Jacques Tremblay, and Patricia M. Volker. The Honorary Chair is The Honourable Henry N.R. Jackman."
+            },
+            {
+                keywords: ["total assets", "assets under management", "how much assets", "19.7 billion"],
+                answer: "As of December 31, 2024, Empire Life has total assets of $19.7 billion, including both general and segregated funds. This represents steady growth from $17.3 billion in 2022."
+            },
+            {
+                keywords: ["licat", "capital ratio", "solvency ratio", "151"],
+                answer: "Empire Life's LICAT (Life Insurance Capital Adequacy Test) ratio was 151% as of December 31, 2024, well above OSFI's minimum requirement of 90% and the company's own internal target of 100%."
+            },
+            {
+                keywords: ["claims paying", "pay claims", "99.5", "claims rate"],
+                answer: "Empire Life has an overall individual life claims paying rate of 99.5% for 2022, demonstrating the company's strong commitment to honoring claims and supporting policyholders."
+            },
+            {
+                keywords: ["how much claims", "claims paid", "673 million", "benefits paid"],
+                answer: "In 2022, Empire Life paid $673 million in net benefits and claims to customers, reflecting its commitment to supporting policyholders when they need it most."
+            },
+            {
+                keywords: ["am best", "rating", "financial rating", "credit rating"],
+                answer: "Empire Life has an A (Excellent) rating from A.M. Best Company, which demonstrates the company's strong financial stability and ability to meet its ongoing insurance obligations."
+            },
+            {
+                keywords: ["financial stability", "financially stable", "financial strength", "reliable"],
+                answer: "Empire Life is very financially stable with $19.7 billion in assets, a LICAT ratio of 151% (well above regulatory requirements), an A rating from A.M. Best, and a 99.5% claims paying rate, indicating strong financial health."
+            },
+            {
+                keywords: ["assuris", "protection", "guarantee", "policyholder protection"],
+                answer: "Yes, Empire Life is a member of Assuris, the not-for-profit organization that protects Canadian policyholders in the event their life insurance company fails. Details are available at www.assuris.ca or by calling 1-866-878-1225."
+            },
+            {
+                keywords: ["term life", "term insurance", "list term", "term products", "solution series"],
+                answer: "Empire Life offers the Solution Series of term life products including:\n\n• <strong>Solution ART</strong> - Annual Renewable Term\n• <strong>Solution 10</strong> - 10-year term\n• <strong>Solution 15</strong> - 15-year term\n• <strong>Solution 20</strong> - 20-year term\n• <strong>Solution 25</strong> - 25-year term\n• <strong>Solution 30</strong> - 30-year term\n\nCoverage is available from $25,000 to $10,000,000."
+            },
+            {
+                keywords: ["solution art", "annual renewable", "art insurance"],
+                answer: "Solution ART is Empire Life's Annual Renewable Term life insurance with premiums guaranteed level for the first 3 years, then increasing yearly from years 4 to age 85, at which time premiums remain the same to age 100. It's convertible to permanent insurance without medical exams."
+            },
+            {
+                keywords: ["solution 10", "10 year term", "ten year"],
+                answer: "Solution 10 premiums are level for 10 years, then increase every 10 years until the coverage anniversary following the 75th birthday, after which premiums remain the same to age 100."
+            },
+            {
+                keywords: ["solution 20", "20 year term", "twenty year"],
+                answer: "Solution 20 offers 20-year level premiums, with the last premium increase occurring after age 65. This provides peace of mind knowing insurance costs won't increase as you approach retirement age."
+            },
+            {
+                keywords: ["solution 30", "30 year term", "thirty year", "longest term"],
+                answer: "Solution 30 is Empire Life's longest-term life insurance product, offering 30-year level premiums with coverage continuing to age 100."
+            },
+            {
+                keywords: ["coverage amounts", "how much coverage", "minimum maximum", "insurance amount"],
+                answer: "Empire Life term life insurance coverage is available from $25,000 to $10,000,000, providing flexibility to meet various financial protection needs."
+            },
+            {
+                keywords: ["convert", "conversion", "term to permanent", "change to permanent"],
+                answer: "Yes, all Empire Life term life insurance products are convertible to permanent insurance without medical exams, subject to certain conditions and conversion periods outlined in the policy."
+            },
+            {
+                keywords: ["permanent life", "whole life", "permanent insurance", "lifetime coverage"],
+                answer: "Empire Life offers:\n\n• <strong>Solution 100</strong> - Non-participating whole life\n• <strong>Optimax Wealth</strong> - Participating whole life\n• <strong>EstateMax</strong> - Participating whole life\n• <strong>Guaranteed Life Protect</strong> - Guaranteed acceptance up to $50,000 for ages 40-75"
+            },
+            {
+                keywords: ["solution 100", "non-participating whole"],
+                answer: "Solution 100 is non-participating permanent life insurance offering protection to age 100 with guaranteed level premiums for life. Guaranteed cash surrender values start after 4 years, and the policy becomes paid-up at age 95."
+            },
+            {
+                keywords: ["optimax wealth", "participating whole"],
+                answer: "Optimax Wealth is participating whole life insurance that combines life insurance with guaranteed values and a tax-advantaged savings component, including potential dividends. Solution 100 is non-participating with no dividend component."
+            },
+            {
+                keywords: ["guaranteed life protect", "guaranteed acceptance", "no medical exam"],
+                answer: "Guaranteed Life Protect offers guaranteed acceptance permanent life insurance up to $50,000 without medical exams or lifestyle questions for Canadians aged 40-75, ideal for those with pre-existing health conditions."
+            },
+            {
+                keywords: ["dividends", "pay dividends", "participating dividends"],
+                answer: "Yes, Empire Life has a track record of paying dividends on its participating plans every year since 1923, though future dividends are not guaranteed."
+            },
+            {
+                keywords: ["critical illness", "ci insurance", "ci protect", "illness coverage"],
+                answer: "Empire Life offers:\n\n• <strong>CI Protect</strong> - Covers 4 most common critical illnesses (cancer, heart attack, stroke, coronary artery bypass surgery)\n• <strong>CI Protect Plus</strong> - Covers up to 31 health conditions\n\nMaximum coverage available: $2,000,000\nTax-free lump sum payment upon diagnosis"
+            },
+            {
+                keywords: ["ci protect basic", "4 illnesses", "basic critical"],
+                answer: "Basic CI Protect coverage includes the 4 most common critical illnesses: cancer, heart attack, stroke, and coronary artery bypass surgery."
+            },
+            {
+                keywords: ["ci protect plus", "31 conditions", "enhanced critical"],
+                answer: "CI Protect Plus offers enhanced coverage for up to 31 different health conditions, providing more comprehensive critical illness protection."
+            },
+            {
+                keywords: ["benefit plan", "small business", "2 to 19 employees"],
+                answer: "BeneFit is Empire Life's group benefits solution designed for small businesses with 2 to 19 employees, offering simplified, cost-effective protection including:\n\n• Basic life insurance of $30,000\n• AD&D insurance\n• Critical illness\n• Extended health\n• Dental coverage"
+            },
+            {
+                keywords: ["20plus", "20 plus", "mid-sized business", "20 or more employees"],
+                answer: "20Plus is Empire Life's group benefits solution for mid-sized businesses with 20 or more employees, offering comprehensive, customizable coverage including life insurance, extended health, dental, disability, critical illness, and optional benefits."
+            },
+            {
+                keywords: ["aso", "administrative services only", "self-insure"],
+                answer: "ASO (Administrative Services Only) is a split-funded plan option where employers self-insure portions of benefits (like extended health, dental, or drugs) while Empire Life provides administrative and claims processing services for the self-insured portion."
+            },
+            {
+                keywords: ["assistnow", "employee assistance", "eap", "wellness program"],
+                answer: "AssistNow is Empire Life's Employee Assistance Program delivered by Kii Health, providing 24/7 access to confidential counselling, mental health programs, wellness services, caregiver resources, and management consultation for employees and families."
+            },
+            {
+                keywords: ["best doctors", "medical experts", "interconsultation"],
+                answer: "Best Doctors service helps employees and families access world-leading medical experts through InterConsultation, FindBestDoc, FindBestCare, Best Doctors 360, and Medical Record eSummary services. Contact 1-877-419-2378 or bestdoctors.com/canada/navigator."
+            },
+            {
+                keywords: ["teladoc", "telemedicine", "virtual doctor", "online physician"],
+                answer: "Teladoc provides telemedicine services allowing employees with extended health benefits to consult licensed physicians by phone or video for conditions like flu, allergies, and rashes. Physicians can provide prescriptions when medically necessary. Contact 1-888-983-5236 or teladoc.ca."
+            },
+            {
+                keywords: ["healthcare spending account", "hcsa", "health spending"],
+                answer: "A Healthcare Spending Account (HCSA) is a flexible benefit where employers allocate dollars for employees to use on health and dental expenses not covered by traditional benefits, providing cost certainty and flexibility."
+            },
+            {
+                keywords: ["cost plus", "supplemental coverage"],
+                answer: "Cost Plus is included with all Empire Life group benefit plans and can cover certain dental and medical expenses not covered by regular benefits, providing supplemental coverage and additional flexibility for employees."
+            },
+            {
+                keywords: ["investment products", "investments", "what investments", "investment options", "retirement products", "retirement planning", "retirement options", "retirement solutions"],
+                answer: "Empire Life offers various retirement and investment products:\n\n• <strong>Segregated Funds</strong> - Guaranteed Investment Funds with insurance protection\n• <strong>Mutual Funds</strong> - Diversified investment portfolios\n• <strong>RRSPs</strong> - Registered Retirement Savings Plans\n• <strong>RRIFs</strong> - Registered Retirement Income Funds\n• <strong>TFSAs</strong> - Tax-Free Savings Accounts\n• <strong>GIOs</strong> - Guaranteed Interest Options\n• <strong>Annuities</strong> - Guaranteed income for life\n• <strong>GMWB</strong> - Guaranteed Minimum Withdrawal Benefit\n• <strong>Group RSP Plans</strong> - Employee retirement savings\n\nAll managed through Empire Life Investments Inc."
+            },
+            {
+                keywords: ["segregated funds", "seg funds", "guaranteed investment funds"],
+                answer: "Segregated funds are individual variable annuity contracts offering the growth potential of investment funds combined with insurance guarantees including maturity and death benefit guarantees, creditor protection, and probate bypass."
+            },
+            {
+                keywords: ["empire life investments", "investment company", "investment subsidiary"],
+                answer: "Empire Life Investments Inc. is a wholly-owned subsidiary of Empire Life, serving as portfolio manager of certain segregated funds and mutual funds. The company has been managing investments for Canadians for over 45 years."
+            },
+            {
+                keywords: ["gio", "guaranteed interest", "interest options"],
+                answer: "Guaranteed Interest Options (GIOs) are investment products similar to GICs, providing guaranteed interest rates with the security of insurance guarantees while offering growth for financial goals."
+            },
+            {
+                keywords: ["gmwb", "guaranteed minimum withdrawal"],
+                answer: "GMWB (Guaranteed Minimum Withdrawal Benefit) combines insurance guarantees with investment fund growth potential, providing guaranteed retirement income for life while maintaining growth opportunities."
+            },
+            {
+                keywords: ["group rsp", "option plus", "retirement savings plan"],
+                answer: "Option Plus Group RSP is Empire Life's retirement savings plan for businesses with 2+ employees, requiring minimum $10,000 annual contributions with no annual administration fees and employer matching options."
+            },
+            {
+                keywords: ["contact", "phone number", "email", "reach", "call", "how to contact"],
+                answer: "You can reach Empire Life through:\n\n📞 <strong>Individual Insurance & Investments:</strong> 1-800-561-1268 (Monday-Friday, 8 AM - 8 PM EST)\n\n📞 <strong>Group Benefits:</strong> 1-800-267-0215 (Monday-Friday, 8 AM - 8 PM EST)\n\n📧 <strong>Email:</strong> insurance@empire.ca or investment@empire.ca\n\n📠 <strong>Fax:</strong> 1-800-419-4051\n\n🌐 <strong>Website:</strong> www.empire.ca\n\n📍 <strong>Address:</strong> 259 King Street East, Kingston, ON K7L 3A8"
+            }
+        ];
+
+        const chatMessages = document.getElementById('chatMessages');
+        const userInput = document.getElementById('userInput');
+
+        // Topics mapping for web search suggestions
+        const topicMapping = {
+            "careers": ["hiring", "jobs", "career", "employment", "recruit", "work", "apply", "position", "vacancy"],
+            "claims": ["claim", "submit claim", "file claim", "claim process", "claim form"],
+            "advisors": ["advisor", "agent", "find advisor", "financial planner", "broker"],
+            "login": ["login", "sign in", "myempire", "account access", "portal"],
+            "quotes": ["quote", "price", "cost", "estimate", "how much"],
+            "forms": ["form", "application", "download form", "pdf"],
+            "complaints": ["complaint", "dispute", "issue", "problem", "concern"],
+            "beneficiary": ["beneficiary", "beneficiaries", "change beneficiary"],
+            "medical": ["medical exam", "health questions", "underwriting", "medical requirements"],
+            "premiums": ["premium payment", "pay premium", "billing", "payment methods"],
+            "reviews": ["review", "reviews", "feel", "opinion", "satisfaction", "testimonial", "experience", "rating", "feedback", "thoughts"]
+        };
+
+        function identifyTopic(question) {
+            const questionLower = question.toLowerCase();
+            
+            for (const [topic, keywords] of Object.entries(topicMapping)) {
+                for (const keyword of keywords) {
+                    if (questionLower.includes(keyword)) {
+                        return topic;
+                    }
+                }
+            }
+            return null;
+        }
+
+        function getWebSuggestion(topic) {
+            const suggestions = {
+                "careers": {
+                    message: "I don't have specific information about hiring practices in my knowledge base, but you can find career opportunities and information about working at Empire Life here:",
+                    url: "https://www.empire.ca/careers"
+                },
+                "claims": {
+                    message: "For detailed claims information and forms, please visit:",
+                    url: "https://www.empire.ca/claims"
+                },
+                "advisors": {
+                    message: "To find a financial advisor in your area, please visit:",
+                    url: "https://www.empire.ca/find-advisor"
+                },
+                "login": {
+                    message: "To access your MyEmpire account, please visit:",
+                    url: "https://www.empire.ca/myempire"
+                },
+                "quotes": {
+                    message: "To get a personalized quote, please visit:",
+                    url: "https://www.empire.ca/get-quote"
+                },
+                "forms": {
+                    message: "To access forms and applications, please visit:",
+                    url: "https://www.empire.ca/forms"
+                },
+                "complaints": {
+                    message: "For information about complaints and dispute resolution, please visit:",
+                    url: "https://www.empire.ca/contact-us"
+                },
+                "beneficiary": {
+                    message: "For information about beneficiary changes and designations, please contact us directly or visit:",
+                    url: "https://www.empire.ca/customer-service"
+                },
+                "medical": {
+                    message: "For information about medical requirements and underwriting, please visit:",
+                    url: "https://www.empire.ca/insurance/medical-information"
+                },
+                "premiums": {
+                    message: "For information about premium payments and billing options, please visit:",
+                    url: "https://www.empire.ca/payment-options"
+                },
+                "reviews": {
+                    message: "I don't have specific information about customer reviews of Empire Life products.",
+                    url: null
+                }
+            };
+            
+            return suggestions[topic] || null;
+        }
+
+        function findBestMatch(question) {
+            question = question.toLowerCase().trim();
+            
+            // FIRST: Check if question is about a topic not in FAQ but we can suggest a URL
+            const topic = identifyTopic(question);
+            
+            // Check if question is too vague (less than 3 meaningful words)
+            const fillerWords = ['can', 'you', 'tell', 'me', 'about', 'what', 'is', 'are', 'the', 'a', 'an', 'do', 'does', 'how', 'when', 'where', 'who', 'which', 'please', 'could', 'would', 'some', 'any', 'at'];
+            let questionWords = question.split(' ').filter(word => 
+                !fillerWords.includes(word) && 
+                word !== 'empire' && 
+                word !== 'life' && 
+                word.length > 2
+            );
+            
+            // If we identified a specific topic (like careers), prioritize that
+            if (topic) {
+                const webSuggestion = getWebSuggestion(topic);
+                return {
+                    type: 'web_suggestion',
+                    message: webSuggestion.message,
+                    url: webSuggestion.url
+                };
+            }
+            
+            // If question is too vague, ask for clarification
+            if (questionWords.length < 2) {
+                return {
+                    type: 'clarification',
+                    message: "I'd be happy to help! Could you please rephrase your question with more specific details? For example:\n\n• What specific insurance product are you interested in?\n• Are you asking about group benefits, investments, or personal insurance?\n• What aspect would you like to know more about?\n\nThis will help me provide you with the most accurate information."
+                };
+            }
+            
+            let bestMatch = null;
+            let highestScore = 0;
+            let bestMatchIndex = -1;
+            let hasContentMatch = false;
+
+            faqDatabase.forEach((faq, index) => {
+                let score = 0;
+                let contentWordMatches = 0;
+                
+                faq.keywords.forEach(keyword => {
+                    const keywordLower = keyword.toLowerCase();
+                    const keywordWords = keywordLower.split(' ');
+                    
+                    // Exact match of the entire keyword phrase
+                    if (question.includes(keywordLower)) {
+                        score += 100;
+                        contentWordMatches += keywordWords.length;
+                    }
+                    
+                    // Check how many content words from the keyword appear in the question
+                    let matchedWords = 0;
+                    keywordWords.forEach(kw => {
+                        if (kw !== 'empire' && kw !== 'life' && kw.length > 2) {
+                            if (questionWords.includes(kw) || question.includes(kw)) {
+                                matchedWords++;
+                                contentWordMatches++;
+                            }
+                        }
+                    });
+                    
+                    // Score based on percentage of keyword words matched
+                    if (matchedWords > 0) {
+                        const matchPercentage = matchedWords / keywordWords.length;
+                        score += matchPercentage * 80;
+                    }
+                    
+                    // Bonus points for matching content words
+                    questionWords.forEach(qWord => {
+                        if (keywordLower.includes(qWord) && qWord.length > 3) {
+                            score += 15;
+                            contentWordMatches++;
+                        }
+                    });
+                });
+                
+                if (score > highestScore) {
+                    highestScore = score;
+                    bestMatch = faq.answer;
+                    bestMatchIndex = index;
+                    hasContentMatch = contentWordMatches > 0;
+                }
+            });
+
+            // Require higher threshold and content match
+            if (highestScore >= 60 && hasContentMatch) {
+                return {
+                    type: 'answer',
+                    message: bestMatch
+                };
+            }
+            
+            // If no match found, return null for fallback
+            return null;
+        }
+
+        function addMessage(content, isUser) {
+            const messageDiv = document.createElement('div');
+            messageDiv.className = `message ${isUser ? 'user' : 'bot'}`;
+            
+            const contentDiv = document.createElement('div');
+            contentDiv.className = 'message-content';
+            contentDiv.innerHTML = content.replace(/\n/g, '<br>');
+            
+            messageDiv.appendChild(contentDiv);
+            chatMessages.appendChild(messageDiv);
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+        }
+
+        function showTypingIndicator() {
+            const typingDiv = document.createElement('div');
+            typingDiv.className = 'message bot';
+            typingDiv.id = 'typingIndicator';
+            typingDiv.innerHTML = `
+                <div class="typing-indicator">
+                    <div class="typing-dot"></div>
+                    <div class="typing-dot"></div>
+                    <div class="typing-dot"></div>
+                </div>
+            `;
+            chatMessages.appendChild(typingDiv);
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+        }
+
+        function removeTypingIndicator() {
+            const indicator = document.getElementById('typingIndicator');
+            if (indicator) {
+                indicator.remove();
+            }
+        }
+
+        function sendMessage() {
+            const question = userInput.value.trim();
+            
+            if (!question) return;
+            
+            addMessage(question, true);
+            userInput.value = '';
+            
+            showTypingIndicator();
+            
+            setTimeout(() => {
+                removeTypingIndicator();
+                
+                const result = findBestMatch(question);
+                
+                if (result && result.type === 'answer') {
+                    // We found a direct answer in our FAQ
+                    addMessage(result.message, false);
+                } else if (result && result.type === 'web_suggestion') {
+                    // We identified the topic but don't have the info, provide URL or just message
+                    if (result.url) {
+                        const response = `${result.message}\n\n🌐 <strong><a href="${result.url}" target="_blank" style="color: #2a5298;">${result.url}</a></strong>\n\nYou can also contact us at:\n📞 1-800-561-1268\n📧 insurance@empire.ca`;
+                        addMessage(response, false);
+                    } else {
+                        // No URL, just message (like for reviews)
+                        const response = `${result.message}\n\nFor more information, you can:\n📞 Contact us at 1-800-561-1268\n📧 Email: insurance@empire.ca\n🌐 Visit: www.empire.ca`;
+                        addMessage(response, false);
+                    }
+                } else if (result && result.type === 'clarification') {
+                    // Question is too vague, ask for clarification
+                    addMessage(result.message, false);
+                } else {
+                    // Completely unrecognized topic - respond similarly to reviews
+                    const fallbackResponse = `I don't have specific information about that topic.\n\nFor more information, you can:\n📞 Contact us at 1-800-561-1268\n📧 Email: insurance@empire.ca\n🌐 Visit: <a href="https://www.empire.ca" target="_blank" style="color: #2a5298;">www.empire.ca</a>\n\n<strong>I can help with questions about:</strong>\n• Company information and history\n• Term life insurance (Solution Series)\n• Permanent life insurance and critical illness\n• Group benefits for businesses\n• Investment and retirement products\n• Employee wellness programs\n• Contact information`;
+                    addMessage(fallbackResponse, false);
+                }
+            }, 1000);
+        }
+
+        function sendQuickReply(question) {
+            userInput.value = question;
+            sendMessage();
+        }
+
+        function handleKeyPress(e) {
+            if (e.key === 'Enter') {
+                sendMessage();
+            }
+        }
+
+        window.onload = () => {
+            userInput.focus();
+        };
+    </script>
+</body>
+</html>
